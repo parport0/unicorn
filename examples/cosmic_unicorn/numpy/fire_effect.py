@@ -21,24 +21,23 @@ graphics = PicoGraphics(DISPLAY_COSMIC_UNICORN, pen_type=PEN_P8)
 FIRE_SPAWNS = 5
 
 # Fire damping
-DAMPING_FACTOR = 0.98
+#DAMPING_FACTOR = 0.98
+DAMPING_FACTOR = 0.97
 
 # TURN UP THE HEEEAAT
-HEAT = 3.0
+#HEAT = 2.8
+HEAT = 3.1
 
 # Create the fire palette
-"""
-# Raging Gas Inferno
 graphics.create_pen(0, 0, 0)
 graphics.create_pen(0, 0, 0)
-graphics.create_pen(20, 20, 20)
-graphics.create_pen(50, 10, 0)
+graphics.create_pen(0, 0, 0)
 graphics.create_pen(180, 30, 0)
+graphics.create_pen(200, 95, 0)
 graphics.create_pen(220, 160, 0)
+graphics.create_pen(230, 200, 0)
 graphics.create_pen(255, 255, 180)
 graphics.create_pen(255, 255, 220)
-graphics.create_pen(90, 90, 255)
-graphics.create_pen(255, 0, 255)
 """
 # Original Colours
 graphics.create_pen(0, 0, 0)
@@ -46,8 +45,9 @@ graphics.create_pen(20, 20, 20)
 graphics.create_pen(180, 30, 0)
 graphics.create_pen(220, 160, 0)
 graphics.create_pen(255, 255, 180)
+"""
 
-PALETTE_SIZE = 5  # Should match the number of colours defined above
+PALETTE_SIZE = 9  # Should match the number of colours defined above
 
 
 def update():
@@ -97,6 +97,12 @@ while True:
 
     if cu.is_pressed(CosmicUnicorn.SWITCH_BRIGHTNESS_DOWN):
         cu.adjust_brightness(-0.01)
+
+    if cu.is_pressed(CosmicUnicorn.SWITCH_A):
+        HEAT += 0.25
+
+    if cu.is_pressed(CosmicUnicorn.SWITCH_B):
+        HEAT -= 0.25
 
     tstart = time.ticks_ms()
     gc.collect()

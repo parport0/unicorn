@@ -19,5 +19,11 @@ set(MICROPY_FROZEN_MANIFEST ${MICROPY_BOARD_DIR}/manifest.py)
 
 # dir2uf2 manifest and root directory
 set(PIMORONI_UF2_MANIFEST ${CMAKE_CURRENT_LIST_DIR}/manifest.txt)
-set(PIMORONI_UF2_DIR ${CMAKE_CURRENT_LIST_DIR}/../../examples/${UNICORN}_unicorn/launch)
+set(PIMORONI_UF2_DIR ${CMAKE_BINARY_DIR}/filesystem)
+set(EXAMPLES_DIR ${CMAKE_CURRENT_LIST_DIR}/../../examples/${UNICORN}_unicorn)
+configure_file(${EXAMPLES_DIR}/launch/main.py ${PIMORONI_UF2_DIR}/main.py COPYONLY)
+configure_file(${EXAMPLES_DIR}/numpy/fire_effect.py ${PIMORONI_UF2_DIR}/fire.py COPYONLY)
+configure_file(${EXAMPLES_DIR}/numpy/life.py ${PIMORONI_UF2_DIR}/life.py COPYONLY)
+configure_file(${EXAMPLES_DIR}/launch/rainbow.py ${PIMORONI_UF2_DIR}/rainbow.py COPYONLY)
+configure_file(${EXAMPLES_DIR}/launch/supercomputer.py ${PIMORONI_UF2_DIR}/supercomputer.py COPYONLY)
 include(${CMAKE_CURRENT_LIST_DIR}/../common.cmake)

@@ -16,7 +16,7 @@ Press "A" to manually re-seed.
 # machine.freq(250_000_000)
 
 INITIAL_LIFE = 500        # Number of live cells to seed
-GENERATION_TIME_MS = 50   # MS between generations
+GENERATION_TIME_MS = 100   # MS between generations
 MINIMUM_LIFE = 10         # Auto reseed when only this many alive cells remain
 SMOOTHED = True           # Enable for a more organic if somewhat unsettling feel
 
@@ -44,8 +44,11 @@ def update():
     last_gen = time.ticks_ms()
 
     if numpy.sum(life) < MINIMUM_LIFE:
-        seed_life()
+        seed_life(INITIAL_LIFE)
         return
+
+    if random.randint(0, 10) == 10:
+        seed_life(5)
 
     # Rollin' rollin' rollin.
     _N = numpy.roll(life, -1, axis=0)
@@ -71,20 +74,39 @@ def update():
     # Any alive cells with more than three neighbours should die
     next_generation[:] -= (neighbours[:] > 3) * life
 
-    life[:] = numpy.clip(next_generation, 0, 1)
+    next_generation[:] = numpy.clip(next_generation, 0, 1)
 
+    all_equal = True
+    a_flat_it = next_generation.flat
+    b_flat_it = previous_generation.flat
 
-def draw():
-    # Copy the effect to the framebuffer
-    if SMOOTHED:
-        memoryview(graphics)[:] = numpy.ndarray(numpy.clip(duration, 0, 255), dtype=numpy.uint8).tobytes()
+    for z in zip(a_flat_it, b_flat_it):
+        if z[0] != z[1]:
+            all_equal = False
+            break
+
+    previous_generation[:] = life[:]
+    if all_equal:
+        life[:] = int(False)
     else:
-        memoryview(graphics)[:] = numpy.ndarray(life * 255, dtype=numpy.uint8).tobytes()
+        life[:] = next_generation
+
+
+g = False
+def draw():
+    global g
+    # Copy the effect to the framebuffer
+    if g:
+        if SMOOTHED:
+            memoryview(graphics)[:] = numpy.ndarray(numpy.clip(duration, 0, 255), dtype=numpy.uint8).tobytes()
+        else:
+            memoryview(graphics)[:] = numpy.ndarray(life * 255, dtype=numpy.uint8).tobytes()
     cu.update(graphics)
+    g = not g
 
 
-def seed_life():
-    for _ in range(INITIAL_LIFE):
+def seed_life(how_many):
+    for _ in range(how_many):
         x = random.randint(0, width - 1)
         y = random.randint(0, height - 1)
         life[y][x] = int(True)  # Avoid: TypeError: 'bool' object isn't iterable
@@ -94,6 +116,7 @@ width = CosmicUnicorn.WIDTH
 height = CosmicUnicorn.HEIGHT
 life = numpy.zeros((height, width), dtype=numpy.bool)
 next_generation = numpy.zeros((height, width), dtype=numpy.bool)
+previous_generation = numpy.zeros((height, width), dtype=numpy.bool)
 neighbours = numpy.zeros((height, width), dtype=numpy.uint8)
 duration = numpy.zeros((height, width))
 last_gen = time.ticks_ms()
@@ -101,7 +124,7 @@ last_gen = time.ticks_ms()
 t_count = 0
 t_total = 0
 
-seed_life()
+seed_life(INITIAL_LIFE)
 
 
 while True:
@@ -114,8 +137,8 @@ while True:
     if cu.is_pressed(CosmicUnicorn.SWITCH_A):
         life[:] = int(False)
 
-    if cu.is_pressed(CosmicUnicorn.SWITCH_B):
-        SMOOTHED = not SMOOTHED
+    #if cu.is_pressed(CosmicUnicorn.SWITCH_B):
+    #    SMOOTHED = not SMOOTHED
 
     tstart = time.ticks_ms()
     gc.collect()

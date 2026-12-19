@@ -1,5 +1,6 @@
 import time
 import machine
+import random
 from cosmic import CosmicUnicorn
 from picographics import PicoGraphics, DISPLAY_COSMIC_UNICORN as DISPLAY
 
@@ -27,14 +28,34 @@ def pressed():
     return None
 
 
+tstart = time.ticks_ms()
+
 # wait for a button to be pressed and load that effect
 while True:
+    tfinish = time.ticks_ms()
+    total = tfinish - tstart
+
+    if total > 10000:
+        rand = random.randint(0, 3)
+        if rand == 0:
+            import fire as effect
+            break
+        elif rand == 1:
+            import life as effect
+            break
+        elif rand == 2:
+            import rainbow as effect
+            break
+        else:
+            import supercomputer as effect
+            break
+
     graphics.set_font("bitmap6")
     graphics.set_pen(graphics.create_pen(0, 0, 0))
     graphics.clear()
     graphics.set_pen(graphics.create_pen(155, 155, 155))
-    graphics.text("PRESS", 3, 6, -1, 1)
-    graphics.text("A B C OR D!", 5, 14, 32, 1, 0)
+    graphics.text("Press", 0, 6, -1, 1)
+    graphics.text("A, B, C, or D", 0, 14, 32, 1, 0)
 
     # brightness up/down
     if cosmic.is_pressed(CosmicUnicorn.SWITCH_BRIGHTNESS_UP):
@@ -50,13 +71,13 @@ while True:
         import fire as effect
         break
     if pressed() == CosmicUnicorn.SWITCH_B:
-        import supercomputer as effect  # noqa: F811
+        import life as effect  # noqa: F811
         break
     if pressed() == CosmicUnicorn.SWITCH_C:
         import rainbow as effect        # noqa: F811
         break
     if pressed() == CosmicUnicorn.SWITCH_D:
-        import today as effect    # noqa: F811
+        import supercomputer as effect    # noqa: F811
         break
 
     # pause for a moment
