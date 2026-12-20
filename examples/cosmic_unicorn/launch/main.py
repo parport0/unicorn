@@ -33,7 +33,7 @@ tstart = time.ticks_ms()
 # wait for a button to be pressed and load that effect
 while True:
     tfinish = time.ticks_ms()
-    total = tfinish - tstart
+    total = time.ticks_diff(tfinish, tstart)
 
     if total > 10000:
         rand = random.randint(0, 3)
